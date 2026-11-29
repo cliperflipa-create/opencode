@@ -99,17 +99,22 @@ export function Home() {
             paddingLeft={2}
             paddingRight={2}
             onClick={() => {
+              const base =
+                process.env.THEFORTZ_STUDIO_URL ||
+                (process.env.CODESPACE_NAME && process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN
+                  ? `https://${process.env.CODESPACE_NAME}-3000.${process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`
+                  : "https://bolt-di.pages.dev")
+              const url = `${base.replace(/\/$/, "")}/?publish=1`
               void import("node:child_process")
                 .then(({ spawn }) => {
-                  const child = spawn(process.env.OPENCODE_BIN_PATH || "thefortz", ["publish"], {
-                    stdio: ["ignore", "pipe", "pipe"],
-                  })
-                  let out = ""
-                  child.stdout.on("data", (d) => (out += d.toString()))
-                  child.stderr.on("data", (d) => (out += d.toString()))
-                  child.on("exit", () => console.log(out.trim()))
+                  const cmd =
+                    process.platform === "darwin" ? "open" : process.platform === "win32" ? "start" : "xdg-open"
+                  const child = spawn(cmd, [url], { stdio: "ignore", detached: true })
+                  child.on("error", () => {})
+                  child.unref()
                 })
                 .catch(() => {})
+              console.log(`Opening Studio publish form → ${url}`)
             }}
           >
             <text fg={PURPLE}>⬆ Publish</text>
