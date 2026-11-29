@@ -178,7 +178,7 @@ async function promptWizard(defaults: { title: string; genre: string; slug: stri
 export default Runtime.handler(
   Commands.commands.publish,
   Effect.fn("cli.publish")(function* (input) {
-    const token = yield* Effect.promise(() => readToken())
+    const token = yield* Effect.sync(() => readToken())
     const rootCfg = readConfig(process.cwd())
     const targetPath = input.path || (rootCfg.target as string) || (rootCfg.publish as string) || undefined
     const { cwd, cleanup } = resolveTarget(targetPath)
