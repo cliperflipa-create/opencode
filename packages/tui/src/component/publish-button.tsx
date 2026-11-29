@@ -5,7 +5,7 @@ import { useClipboard } from "../context/clipboard"
 
 const PURPLE = RGBA.fromHex("#a855f7")
 
-function studioBase(): string {
+export function studioBase(): string {
   if (process.env.THEFORTZ_STUDIO_URL) return process.env.THEFORTZ_STUDIO_URL.replace(/\/$/, "")
   const name = process.env.CODESPACE_NAME
   const domain = process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN
@@ -13,27 +13,29 @@ function studioBase(): string {
   return "https://bolt-di.pages.dev"
 }
 
-export function PublishButton() {
+export function usePublish() {
   const toast = useToast()
   const clipboard = useClipboard()
 
-  const open = () => {
+  return () => {
     const url = `${studioBase()}/?publish=1`
     void openUrl(url).catch(() => {})
     void clipboard.write(url).catch(() => {})
-    toast.show({ variant: "info", title: "Studio publish form", message: url, duration: 8000 })
+    toast.show({
+      variant: "info",
+      title: "Studio publish form",
+      message: `${url}  (start the Game Studio on port 3000 first)`,
+      duration: 10000,
+    })
   }
+}
 
+export function PublishHint() {
+  const open = usePublish()
   return (
-    <box
-      border
-      borderColor={PURPLE}
-      paddingLeft={2}
-      paddingRight={2}
-      alignSelf="center"
-      onMouseUp={open}
-    >
-      <text fg={PURPLE}>⬆ Publish</text>
+    <box onMouseUp={open} paddingLeft={1} paddingRight={1}>
+      <text fg={PURPLE}>/publish</text>
+      <text fg={PURPLE}> to publish game</text>
     </box>
   )
 }

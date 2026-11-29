@@ -15,7 +15,7 @@ import { useTheme } from "../context/theme"
 import { useUpdateNotification } from "../context/update-notification"
 import { useExit } from "../context/exit"
 import { FadeInText } from "../component/fade-in-text"
-import { PublishButton } from "../component/publish-button"
+import { PublishHint } from "../component/publish-button"
 
 const placeholder = {
   normal: ["Fix a TODO in the codebase", "What is the tech stack of this project?", "Fix broken tests"],
@@ -106,7 +106,7 @@ export function Home() {
           <Prompt ref={bind} placeholders={placeholder} disabled={forms().length > 0} />
         </box>
         <box paddingTop={1} flexShrink={0} alignItems="center">
-          <PublishButton />
+          <PublishHint />
         </box>
         <box flexGrow={1} minHeight={0} />
       </box>

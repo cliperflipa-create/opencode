@@ -86,6 +86,7 @@ import { clickedLink } from "./ui/link"
 import { ThemeErrorToast } from "./component/theme-error-toast"
 import { createThemeSource, ThemeProvider, useTheme, useThemes } from "./context/theme"
 import { Home } from "./routes/home"
+import { usePublish } from "./component/publish-button"
 import { PromptHistoryProvider } from "./prompt/history"
 import { FrecencyProvider } from "./prompt/frecency"
 import { PromptStashProvider } from "./prompt/stash"
@@ -518,6 +519,7 @@ function App() {
   const promptRef = usePromptRef()
   const plugins = usePlugin()
   const clipboard = useClipboard()
+  const publish = usePublish()
   const terminalEnvironment = useTuiTerminalEnvironment()
   let paletteTimer: ReturnType<typeof setTimeout> | undefined
   let disposed = false
@@ -1213,6 +1215,16 @@ function App() {
         title: "Open docs",
         run: () => {
           openUrl("https://opencode.ai/docs").catch(() => {})
+          dialog.clear()
+        },
+        category: "System",
+      },
+      {
+        name: "publish",
+        title: "Publish game",
+        slash: { name: "publish" },
+        run: () => {
+          publish()
           dialog.clear()
         },
         category: "System",
