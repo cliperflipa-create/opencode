@@ -25,16 +25,15 @@ export function PublishButton() {
   }
 
   return (
-    <box position="absolute" top={0} right={2} zIndex={2000}>
-      <box
-        border
-        borderColor={PURPLE}
-        paddingLeft={2}
-        paddingRight={2}
-        onClick={open}
-      >
-        <text fg={PURPLE}>⬆ Publish</text>
-      </box>
+    <box
+      border
+      borderColor={PURPLE}
+      paddingLeft={2}
+      paddingRight={2}
+      alignSelf="center"
+      onMouseUp={open}
+    >
+      <text fg={PURPLE}>⬆ Publish</text>
     </box>
   )
 }
