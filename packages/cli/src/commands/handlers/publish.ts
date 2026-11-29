@@ -192,7 +192,16 @@ export default Runtime.handler(
       const chosen = yield* Effect.promise(() => promptWizard(defaults))
 
       const description = String(input.description || cfg.description || rootCfg.description || "").trim()
-      const thumbnail = input.thumbnail || (cfg.thumbnail as string) || undefined
+      const thumbnailPath = input.thumbnail || (cfg.thumbnail as string) || undefined
+      let thumbnailBase64: string | undefined
+      let thumbnailName: string | undefined
+      if (thumbnailPath) {
+        const abs = path.resolve(process.cwd(), thumbnailPath)
+        if (fs.existsSync(abs)) {
+          thumbnailBase64 = fs.readFileSync(abs).toString("base64")
+          thumbnailName = path.basename(abs)
+        }
+      }
 
       const indexHtml = path.join(cwd, "index.html")
       if (!fs.existsSync(indexHtml)) throw new Error("index.html not found in the publish target.")
@@ -214,7 +223,8 @@ export default Runtime.handler(
           slug: chosen.slug,
           genre: chosen.genre,
           description,
-          thumbnail,
+          thumbnailBase64,
+          thumbnailName,
           zipBase64: buffer.toString("base64"),
         }),
       )

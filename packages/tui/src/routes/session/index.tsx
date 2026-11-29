@@ -1250,6 +1250,48 @@ export function Session(props: {
       },
     },
     {
+      title: "Sign in to TheFortz",
+      id: "thefortz.login",
+      group: "TheFortz",
+      slash: { name: "login" },
+      run: () => {
+        dialog.clear()
+        void import("node:child_process")
+          .then(({ spawn }) => {
+            const bin = process.env.OPENCODE_BIN_PATH || "thefortz"
+            const child = spawn(bin, ["login"], { stdio: ["ignore", "pipe", "pipe"] })
+            let out = ""
+            child.stdout.on("data", (d) => (out += d.toString()))
+            child.stderr.on("data", (d) => (out += d.toString()))
+            child.on("exit", () =>
+              toast.show({ message: out.trim() || "Login finished — return to your terminal.", variant: "success" }),
+            )
+            child.on("error", (error) => toast.show({ message: errorMessage(error), variant: "error" }))
+          })
+          .catch((error) => toast.show({ message: errorMessage(error), variant: "error" }))
+      },
+    },
+    {
+      title: "Publish game to TheFortz",
+      id: "thefortz.publish",
+      group: "TheFortz",
+      slash: { name: "publish" },
+      run: () => {
+        dialog.clear()
+        void import("node:child_process")
+          .then(({ spawn }) => {
+            const bin = process.env.OPENCODE_BIN_PATH || "thefortz"
+            const child = spawn(bin, ["publish"], { stdio: ["ignore", "pipe", "pipe"] })
+            let out = ""
+            child.stdout.on("data", (d) => (out += d.toString()))
+            child.stderr.on("data", (d) => (out += d.toString()))
+            child.on("exit", () => toast.show({ message: out.trim() || "Publish finished.", variant: "success" }))
+            child.on("error", (error) => toast.show({ message: errorMessage(error), variant: "error" }))
+          })
+          .catch((error) => toast.show({ message: errorMessage(error), variant: "error" }))
+      },
+    },
+    {
       title: "Undo previous message",
       id: "session.undo",
       group: "Session",
