@@ -133,7 +133,13 @@ function browserLogin(): Promise<void> {
 export default Runtime.handler(
   Commands.commands.login,
   Effect.fn("cli.login")(function* (input) {
-    const token = Option.getOrUndefined(input.token)
+    const raw = input.token as unknown
+    const token =
+      typeof raw === "string"
+        ? raw
+        : raw && typeof raw === "object" && typeof (raw as { value?: unknown }).value === "string"
+          ? ((raw as { value: string }).value)
+          : Option.getOrUndefined(raw as Option.Option<string>)
     if (token) {
       saveToken(token)
       return

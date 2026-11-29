@@ -180,21 +180,37 @@ export default Runtime.handler(
   Effect.fn("cli.publish")(function* (input) {
     const token = yield* Effect.sync(() => readToken())
     const rootCfg = readConfig(process.cwd())
-    const opt = (v: unknown) => Option.getOrUndefined(v as Option.Option<string>)
-    const targetArg = opt(input.path)
+    const str = (v: unknown): string | undefined => {
+      if (v == null) return undefined
+      if (typeof v === "string") return v
+      try {
+        if (Option.isOption(v)) {
+          const o = Option.getOrUndefined(v)
+          return typeof o === "string" ? o : undefined
+        }
+      } catch {
+        /* ignore */
+      }
+      if (typeof v === "object") {
+        const anyV = v as { value?: unknown; _tag?: string }
+        if (typeof anyV.value === "string") return anyV.value
+      }
+      return undefined
+    }
+    const targetArg = str(input.path)
     const targetPath = targetArg || (rootCfg.target as string) || (rootCfg.publish as string) || undefined
     const { cwd, cleanup } = resolveTarget(targetPath)
     try {
       const cfg = readConfig(cwd)
       const defaults = {
-        title: String(opt(input.title) || cfg.title || rootCfg.title || titleFromFolder(cwd)),
-        genre: String(opt(input.genre) || cfg.genre || rootCfg.genre || "Action"),
-        slug: slugify(String(opt(input.slug) || cfg.slug || rootCfg.slug || titleFromFolder(cwd))),
+        title: String(str(input.title) || cfg.title || rootCfg.title || titleFromFolder(cwd)),
+        genre: String(str(input.genre) || cfg.genre || rootCfg.genre || "Action"),
+        slug: slugify(String(str(input.slug) || cfg.slug || rootCfg.slug || titleFromFolder(cwd))),
       }
       const chosen = yield* Effect.promise(() => promptWizard(defaults))
 
-      const description = String(opt(input.description) || cfg.description || rootCfg.description || "").trim()
-      const thumbnailPath = opt(input.thumbnail) || (cfg.thumbnail as string) || undefined
+      const description = String(str(input.description) || cfg.description || rootCfg.description || "").trim()
+      const thumbnailPath = str(input.thumbnail) || (cfg.thumbnail as string) || undefined
       let thumbnailBase64: string | undefined
       let thumbnailName: string | undefined
       if (thumbnailPath) {
