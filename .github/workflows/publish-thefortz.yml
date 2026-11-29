@@ -1,0 +1,55 @@
+name: publish-thefortz
+
+# Builds the TheFortz CLI (forked opencode) for linux-x64 and publishes it to npm
+# as the `thefortz` package. Requires an `NPM_TOKEN` repository secret.
+#
+# One-command install for users:  npm i -g thefortz
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - ".github/workflows/publish-thefortz.yml"
+      - "packages/cli/**"
+      - "packages/core/**"
+      - "packages/tui/**"
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Build CLI (linux-x64)
+        run: |
+          cd packages/cli
+          OPENCODE_TARGET=linux-x64 bun run build --single --skip-web-ui
+
+      - name: Assemble npm package
+        run: |
+          set -e
+          mkdir -p dist-pkg/bin
+          cp packages/cli/dist/cli-linux-x64/bin/opencode dist-pkg/bin/thefortz
+          chmod +x dist-pkg/bin/thefortz
+          node -e "const fs=require('fs');const p=require('./package.json');fs.writeFileSync('dist-pkg/package.json',JSON.stringify({name:'thefortz',version:p.version||'2.4.1',description:'TheFortz AI Studio CLI — build HTML5 browser games for thefortz.me',bin:{thefortz:'bin/thefortz'},files:['bin'],license:'MIT'},null,2))"
+
+      - name: Publish to npm
+        working-directory: dist-pkg
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
