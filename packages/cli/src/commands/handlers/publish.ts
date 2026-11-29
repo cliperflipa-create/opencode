@@ -1,4 +1,4 @@
-import { Effect } from "effect"
+import { Effect, Option } from "effect"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -180,19 +180,21 @@ export default Runtime.handler(
   Effect.fn("cli.publish")(function* (input) {
     const token = yield* Effect.sync(() => readToken())
     const rootCfg = readConfig(process.cwd())
-    const targetPath = input.path || (rootCfg.target as string) || (rootCfg.publish as string) || undefined
+    const opt = (v: unknown) => Option.getOrUndefined(v as Option.Option<string>)
+    const targetArg = opt(input.path)
+    const targetPath = targetArg || (rootCfg.target as string) || (rootCfg.publish as string) || undefined
     const { cwd, cleanup } = resolveTarget(targetPath)
     try {
       const cfg = readConfig(cwd)
       const defaults = {
-        title: String(input.title || cfg.title || rootCfg.title || titleFromFolder(cwd)),
-        genre: String(input.genre || cfg.genre || rootCfg.genre || "Action"),
-        slug: slugify(String(input.slug || cfg.slug || rootCfg.slug || titleFromFolder(cwd))),
+        title: String(opt(input.title) || cfg.title || rootCfg.title || titleFromFolder(cwd)),
+        genre: String(opt(input.genre) || cfg.genre || rootCfg.genre || "Action"),
+        slug: slugify(String(opt(input.slug) || cfg.slug || rootCfg.slug || titleFromFolder(cwd))),
       }
       const chosen = yield* Effect.promise(() => promptWizard(defaults))
 
-      const description = String(input.description || cfg.description || rootCfg.description || "").trim()
-      const thumbnailPath = input.thumbnail || (cfg.thumbnail as string) || undefined
+      const description = String(opt(input.description) || cfg.description || rootCfg.description || "").trim()
+      const thumbnailPath = opt(input.thumbnail) || (cfg.thumbnail as string) || undefined
       let thumbnailBase64: string | undefined
       let thumbnailName: string | undefined
       if (thumbnailPath) {

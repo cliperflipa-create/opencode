@@ -1,4 +1,4 @@
-import { Effect } from "effect"
+import { Effect, Option } from "effect"
 import http from "node:http"
 import crypto from "node:crypto"
 import fs from "node:fs"
@@ -133,7 +133,7 @@ function browserLogin(): Promise<void> {
 export default Runtime.handler(
   Commands.commands.login,
   Effect.fn("cli.login")(function* (input) {
-    const token = input.token
+    const token = Option.getOrUndefined(input.token)
     if (token) {
       saveToken(token)
       return
