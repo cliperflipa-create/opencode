@@ -86,6 +86,7 @@ import { clickedLink } from "./ui/link"
 import { ThemeErrorToast } from "./component/theme-error-toast"
 import { createThemeSource, ThemeProvider, useTheme, useThemes } from "./context/theme"
 import { Home } from "./routes/home"
+import { PublishButton } from "./component/publish-button"
 import { PromptHistoryProvider } from "./prompt/history"
 import { FrecencyProvider } from "./prompt/frecency"
 import { PromptStashProvider } from "./prompt/stash"
@@ -1476,6 +1477,7 @@ function App() {
         <Show when={verticalTabsVisible()}>
           <SessionTabs orientation="vertical" width={tabsResize.size()} />
         </Show>
+        <PublishButton />
         <box flexGrow={1} minWidth={0} flexDirection="column">
           <Show when={plugins.ready()}>
             <box flexGrow={1} minHeight={0} flexDirection="column">

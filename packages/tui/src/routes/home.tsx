@@ -15,9 +15,6 @@ import { useTheme } from "../context/theme"
 import { useUpdateNotification } from "../context/update-notification"
 import { useExit } from "../context/exit"
 import { FadeInText } from "../component/fade-in-text"
-import { RGBA } from "@opentui/core"
-
-const PURPLE = RGBA.fromHex("#a855f7")
 
 const placeholder = {
   normal: ["Fix a TODO in the codebase", "What is the tech stack of this project?", "Fix broken tests"],
@@ -92,34 +89,6 @@ export function Home() {
         paddingLeft={dimensions().width < 44 ? 1 : 2}
         paddingRight={dimensions().width < 44 ? 1 : 2}
       >
-        <box position="absolute" top={0} right={2} zIndex={2000}>
-          <box
-            border
-            borderColor={PURPLE}
-            paddingLeft={2}
-            paddingRight={2}
-            onClick={() => {
-              const base =
-                process.env.THEFORTZ_STUDIO_URL ||
-                (process.env.CODESPACE_NAME && process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN
-                  ? `https://${process.env.CODESPACE_NAME}-3000.${process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`
-                  : "https://bolt-di.pages.dev")
-              const url = `${base.replace(/\/$/, "")}/?publish=1`
-              void import("node:child_process")
-                .then(({ spawn }) => {
-                  const cmd =
-                    process.platform === "darwin" ? "open" : process.platform === "win32" ? "start" : "xdg-open"
-                  const child = spawn(cmd, [url], { stdio: "ignore", detached: true })
-                  child.on("error", () => {})
-                  child.unref()
-                })
-                .catch(() => {})
-              console.log(`Opening Studio publish form → ${url}`)
-            }}
-          >
-            <text fg={PURPLE}>⬆ Publish</text>
-          </box>
-        </box>
         <box flexGrow={1} minHeight={0} />
         <box height={3} minHeight={0} flexShrink={1} />
         <box
