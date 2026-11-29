@@ -56,14 +56,14 @@ const Handlers = Runtime.handlers(Commands, {
   api: () => import("./commands/handlers/api"),
   auth: {
     list: () => import("./commands/handlers/auth/list"),
-  login: () => import("./commands/handlers/login"),
-  publish: () => import("./commands/handlers/publish"),
+    login: () => import("./commands/handlers/auth/login"),
     logout: () => import("./commands/handlers/auth/logout"),
     export: () => import("./commands/handlers/auth/export"),
     import: () => import("./commands/handlers/auth/import"),
     switch: () => import("./commands/handlers/auth/switch"),
   },
-  login: () => import("./commands/handlers/auth/login"),
+  login: () => import("./commands/handlers/login"),
+  publish: () => import("./commands/handlers/publish"),
   debug: {
     agents: () => import("./commands/handlers/debug/agents"),
     config: () => import("./commands/handlers/debug/config"),
