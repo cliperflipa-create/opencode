@@ -1,10 +1,11 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@opencode/cli",
+  "name": "@thefortz/cli",
   "version": "2.4.1",
   "type": "module",
   "license": "MIT",
   "bin": {
+    "thefortz": "./bin/thefortz.cjs",
     "opencode": "./bin/opencode.cjs",
     "opencode2": "./bin/opencode2.cjs"
   },
@@ -42,6 +43,7 @@
     "@opentunnel/client": "0.6.1",
     "@parcel/watcher": "2.5.1",
     "@silvia-odwyer/photon-node": "0.3.4",
+    "archiver": "7.0.1",
     "diff": "catalog:",
     "effect": "catalog:",
     "immer": "11.1.4",

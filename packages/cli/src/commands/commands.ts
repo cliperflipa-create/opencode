@@ -69,8 +69,8 @@ const LoginParams = {
   ),
 }
 
-const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME : "opencode", {
-  description: "OpenCode command line interface",
+const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME : "thefortz", {
+  description: "TheFortz AI Studio CLI — build instant-loading HTML5 browser games for thefortz.me",
   params: {
     ...ServerParams,
     ...PermissionParams,
@@ -249,10 +249,27 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
       ],
     }),
     Spec.make("login", {
-      description: "Connect an integration (alias for auth login)",
-      hidden: true,
-      globalFlags: ServerFlags,
-      params: LoginParams,
+      description: "Sign in to TheFortz (opens your browser, no token to copy)",
+      params: {
+        token: Argument.String("token").pipe(
+          Argument.withDescription("Optional CLI token (tfz_…). Omit to sign in via the browser."),
+          Argument.optional,
+        ),
+      },
+    }),
+    Spec.make("publish", {
+      description: "Publish the current game (index.html) to TheFortz",
+      params: {
+        path: Argument.String("path").pipe(
+          Argument.withDescription("Folder or .html file to publish (defaults to thefortz.json target or the current directory)"),
+          Argument.optional,
+        ),
+        title: Flag.String("title").pipe(Flag.withDescription("Game title"), Flag.optional),
+        slug: Flag.String("slug").pipe(Flag.withDescription("URL slug"), Flag.optional),
+        genre: Flag.String("genre").pipe(Flag.withDescription("Genre (Action, Racing, Arcade, Puzzle, Shooter, Multiplayer, Horror, Sports)"), Flag.optional),
+        description: Flag.String("description").pipe(Flag.withDescription("Short description"), Flag.optional),
+        thumbnail: Flag.String("thumbnail").pipe(Flag.withDescription("Path to a thumbnail image"), Flag.optional),
+      },
     }),
     Spec.make("mcp", {
       description: "Manage MCP (Model Context Protocol) servers",
