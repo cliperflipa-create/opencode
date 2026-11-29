@@ -15,6 +15,9 @@ import { useTheme } from "../context/theme"
 import { useUpdateNotification } from "../context/update-notification"
 import { useExit } from "../context/exit"
 import { FadeInText } from "../component/fade-in-text"
+import { RGBA } from "@opentui/core"
+
+const PURPLE = RGBA.fromHex("#a855f7")
 
 const placeholder = {
   normal: ["Fix a TODO in the codebase", "What is the tech stack of this project?", "Fix broken tests"],
@@ -89,6 +92,29 @@ export function Home() {
         paddingLeft={dimensions().width < 44 ? 1 : 2}
         paddingRight={dimensions().width < 44 ? 1 : 2}
       >
+        <box position="absolute" top={0} right={2} zIndex={2000}>
+          <box
+            border
+            borderColor={PURPLE}
+            paddingLeft={2}
+            paddingRight={2}
+            onClick={() => {
+              void import("node:child_process")
+                .then(({ spawn }) => {
+                  const child = spawn(process.env.OPENCODE_BIN_PATH || "thefortz", ["publish"], {
+                    stdio: ["ignore", "pipe", "pipe"],
+                  })
+                  let out = ""
+                  child.stdout.on("data", (d) => (out += d.toString()))
+                  child.stderr.on("data", (d) => (out += d.toString()))
+                  child.on("exit", () => console.log(out.trim()))
+                })
+                .catch(() => {})
+            }}
+          >
+            <text fg={PURPLE}>⬆ Publish</text>
+          </box>
+        </box>
         <box flexGrow={1} minHeight={0} />
         <box height={3} minHeight={0} flexShrink={1} />
         <box

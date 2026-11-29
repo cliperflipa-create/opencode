@@ -5,6 +5,9 @@ import { useTheme } from "../context/theme"
 import { tint } from "../theme/color"
 import { go, logo } from "../logo"
 
+const PURPLE = RGBA.fromHex("#a855f7")
+const PURPLE_LIGHT = RGBA.fromHex("#c084fc")
+
 export function Logo() {
   const theme = useTheme()
   const dimensions = useTerminalDimensions()
@@ -53,23 +56,23 @@ export function Logo() {
     <box>
       {dimensions().height < 12 ? null : dimensions().width < 22 ? (
         <For each={go.right.slice(1)}>
-          {(line) => <box flexDirection="row">{renderLine(line, theme.text.base, true)}</box>}
+          {(line) => <box flexDirection="row">{renderLine(line, PURPLE_LIGHT, true)}</box>}
         </For>
       ) : dimensions().width < 44 ? (
         <>
           <For each={logo.left.slice(1)}>
-            {(line) => <box flexDirection="row">{renderLine(line, theme.text.muted, false)}</box>}
+            {(line) => <box flexDirection="row">{renderLine(line, PURPLE, false)}</box>}
           </For>
           <For each={logo.right}>
-            {(line) => <box flexDirection="row">{renderLine(line, theme.text.base, true)}</box>}
+            {(line) => <box flexDirection="row">{renderLine(line, PURPLE_LIGHT, true)}</box>}
           </For>
         </>
       ) : (
         <For each={logo.left}>
           {(line, index) => (
             <box flexDirection="row" gap={1}>
-              <box flexDirection="row">{renderLine(line, theme.text.muted, false)}</box>
-              <box flexDirection="row">{renderLine(logo.right[index()], theme.text.base, true)}</box>
+              <box flexDirection="row">{renderLine(line, PURPLE, false)}</box>
+              <box flexDirection="row">{renderLine(logo.right[index()], PURPLE_LIGHT, true)}</box>
             </box>
           )}
         </For>

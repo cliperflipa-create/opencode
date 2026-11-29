@@ -235,8 +235,8 @@
         "900": "#fbfffb"
       },
       "accent": "$hue.blue",
-      "interactive": "$hue.blue",
-      "neutral": "$hue.gray"
+      "interactive": "$hue.purple",
+      "neutral": "$hue.blue"
     },
     "text": {
       "feedback": {
